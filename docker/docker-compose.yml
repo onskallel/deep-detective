@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: deepdetective-postgres
+    environment:
+      POSTGRES_USER: deepuser
+      POSTGRES_PASSWORD: deeppass
+      POSTGRES_DB: deepdetective
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - deep-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deepuser"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  valkey:
+    image: valkey/valkey:8.0-alpine
+    container_name: deepdetective-valkey
+    ports:
+      - "6380:6379"
+    command: valkey-server --appendonly yes
+    volumes:
+      - valkey_data:/data
+    networks:
+      - deep-network
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  valkey_data:
+
+networks:
+  deep-network:
+    driver: bridge
